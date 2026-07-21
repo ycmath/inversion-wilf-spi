@@ -1,3 +1,5 @@
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21474658.svg)](https://doi.org/10.5281/zenodo.21474658)
+
 # Wilf equivalences of inversion-sequence patterns: length-4 classification completed, length-5 openings, and the staircase-prefix invariant
 
 Machine-discovered, machine-proved, kernel-checked combinatorics — with full disclosure
