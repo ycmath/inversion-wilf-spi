@@ -8,7 +8,7 @@ authors:
 type: software
 identifiers:
   - type: doi
-    value: "https://doi.org/10.5281/zenodo.21474658"   
+    value: "10.5281/zenodo.21474657"
 license: "Apache-2.0"
 date-released: "2026-07-21"
 abstract: >-

@@ -1,4 +1,4 @@
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21474658.svg)](https://doi.org/10.5281/zenodo.21474658)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21474657.svg)](https://doi.org/10.5281/zenodo.21474657)
 
 # Wilf equivalences of inversion-sequence patterns: length-4 classification completed, length-5 openings, and the staircase-prefix invariant
 
@@ -65,4 +65,4 @@ No `sorry`, no `native_decide`, no custom axioms, in any file.
 
 ## Citing
 
-See `CITATION.cff`. A Zenodo DOI is minted for this repository; please cite the DOI.
+See `CITATION.cff`. Concept DOI (all versions): [10.5281/zenodo.21474657](https://doi.org/10.5281/zenodo.21474657); v1.0.0 DOI: [10.5281/zenodo.21474658](https://doi.org/10.5281/zenodo.21474658).
