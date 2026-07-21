@@ -8,9 +8,9 @@ authors:
 type: software
 identifiers:
   - type: doi
-    value: "10.5281/zenodo.XXXXXXX"   # fill after Zenodo mints the DOI
+    value: "https://doi.org/10.5281/zenodo.21474658"   
 license: "Apache-2.0"
-date-released: "2026-07-21"           # update to the actual release date
+date-released: "2026-07-21"
 abstract: >-
   Kernel-checked resolution of the last open case (3012 == 3201) of the Hong-Li
   length-4 Wilf classification on inversion sequences; fifteen length-5 Wilf
