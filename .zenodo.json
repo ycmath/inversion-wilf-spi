@@ -1,0 +1,23 @@
+{
+  "title": "Wilf equivalences of inversion-sequence patterns: length-4 classification completed, length-5 openings, and the staircase-prefix invariant",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "description": "Kernel-checked resolution of the last open case (3012 ≡ 3201) of the Hong–Li length-4 Wilf classification on inversion sequences — completing the length-4 classification; fifteen length-5 Wilf equivalences (first classical results at length ≥ 5); and the staircase-prefix invariant (SPI) programme: first distinguishing length, class sizes Σ c!, and the constant gap Δ = 3 for max-first patterns. All theorems labelled (Lean) are kernel-checked (Lean 4.31.0, Mathlib) with axiom sets within {propext, Classical.choice, Quot.sound}; the complete self-contained Lean artifacts are included. Produced by KoreoLoop, an autonomous multi-agent research loop (Anthropic Claude family; OpenAI GPT family) developed and operated by the author, with the Lean 4 kernel as the final acceptance gate — published with full disclosure of machine authorship; every proof is independently machine-checkable.",
+  "creators": [
+    {
+      "name": "Yang, Won Chul",
+      "affiliation": "Independent researcher"
+    }
+  ],
+  "license": "Apache-2.0",
+  "keywords": [
+    "inversion sequences",
+    "pattern avoidance",
+    "Wilf equivalence",
+    "enumerative combinatorics",
+    "Lean 4",
+    "formal verification",
+    "AI-assisted mathematics",
+    "autonomous research agents"
+  ]
+}

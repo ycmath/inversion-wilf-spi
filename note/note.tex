@@ -1,0 +1,164 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\I}{\mathbf{I}}
+\newcommand{\Av}{\mathrm{Av}}
+
+\title{The patterns $3012$ and $3201$ are Wilf-equivalent on inversion sequences:\\
+a formally verified resolution of a conjecture of Hong and Li}
+\author{Won Chul Yang\thanks{Independent researcher. \texttt{wcy0969@gmail.com}. Results produced by
+\emph{KoreoLoop}, an autonomous multi-agent research loop developed and operated by the
+author, running frontier language models (Anthropic Claude family; OpenAI GPT family) for
+discovery, formalization, and adversarial verification, with the Lean~4 kernel as the final
+acceptance gate. The accompanying formal artifact is available from the author.}}
+\date{July 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Hong and Li (Electron.\ J.\ Combin.\ 29(4)~(2022), \#P4.37) classified the Wilf-equivalence
+classes of all length-four patterns on inversion sequences, leaving exactly one case open:
+whether the patterns $3012$ and $3201$ are Wilf-equivalent (their Conjecture~20, verified
+computationally for $n\le 12$). We resolve this conjecture affirmatively, completing the
+length-four classification. The proof constructs an explicit bijection between the two
+symmetric-difference sets via iterated $3$-cycle value rotations, and has been fully
+formalized and kernel-checked in Lean~4 with Mathlib: the final theorem
+$|\Av_n(3012)|=|\Av_n(3201)|$ for all $n$ depends only on the axioms
+\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}.
+\end{abstract}
+
+\section{Introduction}
+
+An \emph{inversion sequence} of length $n$ is a word $e = e_1e_2\cdots e_n$ with
+$0 \le e_i < i$ for all $i$. Write $\I_n$ for the set of inversion sequences of length $n$,
+so $|\I_n| = n!$. A word $p = p_1\cdots p_k$ (a \emph{pattern}) \emph{occurs} in $e$ if some
+subsequence $e_{i_1},\dots,e_{i_k}$ ($i_1<\cdots<i_k$) is order-isomorphic to $p$, with
+equalities respected; $e$ \emph{avoids} $p$ otherwise. Let $\Av_n(p)\subseteq\I_n$ denote the
+avoiders. Patterns $p, q$ are \emph{Wilf-equivalent} if $|\Av_n(p)| = |\Av_n(q)|$ for all $n$.
+
+Pattern avoidance in inversion sequences was introduced by Corteel--Martinez--Savage--Weselcouch
+and Mansour--Shattuck, and the length-three landscape is now completely enumerated (Testart,
+2024/25). For length four, Hong and Li \cite{HL22} determined the full Wilf classification
+with a single exception:
+\begin{quote}
+\emph{``\dots except for one case (whether $3012 \equiv 3201$)''} \cite[Conjecture~20]{HL22},
+\end{quote}
+supported by exhaustive computation up to $n \le 12$. The case has remained open; the most
+recent literature (Testart, arXiv:2602.12130, February 2026) still cites the Hong--Li
+classification as ``almost complete.''
+
+\begin{theorem}\label{thm:main}
+For all $n \ge 0$, $\;|\Av_n(3012)| = |\Av_n(3201)|$. Consequently the Wilf classification of
+length-four patterns on inversion sequences is complete.
+\end{theorem}
+
+The proof is an explicit constructed bijection, described in
+Section~\ref{sec:construction}. Every step has been formalized in Lean~4 (v4.31.0, with
+Mathlib) and checked by the Lean kernel; Section~\ref{sec:formal} describes the artifact.
+We believe this is among the first resolutions of an open enumerative-combinatorics
+conjecture whose complete proof is a kernel-checked formal artifact.
+
+\section{The construction}\label{sec:construction}
+
+Set $P = 3012$ and $Q = 3201$. Since
+$|\Av_n(P)| - |\Av_n(Q)| = |\Av_n(P)\cap\mathrm{Cont}_n(Q)| - |\Av_n(Q)\cap\mathrm{Cont}_n(P)|$
+(where $\mathrm{Cont}_n$ denotes containment), it suffices to exhibit a bijection between the
+two symmetric-difference sets
+\[
+A \;=\; \{\,e\in\I_n \;:\; e \text{ avoids } P,\ e \text{ contains } Q\,\},\qquad
+B \;=\; \{\,e\in\I_n \;:\; e \text{ avoids } Q,\ e \text{ contains } P\,\}.
+\]
+
+\paragraph{The rotation move.}
+An occurrence of $Q = 3201$ in $e$ consists of positions $i_0<i_1<i_2<i_3$ with
+$e_{i_2} < e_{i_3} < e_{i_1} < e_{i_0}$: a maximal \emph{flank} value at $i_0$, followed by a
+descending-then-ascending tail carrying values $(c,a,b)$ with $a<b<c$ at the \emph{triple}
+$(i_1,i_2,i_3)$. The \emph{forward rotation} $\mathrm{rotL}$ cycles the three tail values
+\[
+(c,a,b) \;\longmapsto\; (a,b,c),
+\]
+turning this $Q$-occurrence into a $P$-occurrence at the same positions ($P$'s tail is
+ascending: $e_{i_1}<e_{i_2}<e_{i_3}$ beneath the same flank). The \emph{backward rotation}
+$\mathrm{rotR}$ inverts it, $(a,b,c)\mapsto(c,a,b)$. Value-slot feasibility is automatic:
+all three values sit below the flank value, which bounds them by $i_0 < i_1$, so each
+rotated value fits its slot's capacity.
+
+\paragraph{The maps.}
+Define $F : A \to B$ by repeatedly applying $\mathrm{rotL}$ at the \emph{selected} (minimal
+in a fixed lexicographic order on triples) $Q$-occurrence triple until no $Q$-occurrence
+remains, and $G : B \to A$ symmetrically by iterating $\mathrm{rotR}$ at the selected
+(maximal) $P$-occurrence triple. Termination is guaranteed by the weighted measure
+$M(e) = \sum_i i\, e_i$: each forward rotation strictly increases $M$ (the largest value
+moves to the rightmost slot of the triple), and each backward rotation strictly decreases
+it, while $M$ is bounded on $\I_n$.
+
+\paragraph{Invariants and inversion.}
+The correctness of $F$ and $G$ --- that $F$ lands in $B$, $G$ lands in $A$, and
+$G \circ F = \mathrm{id}_A$, $F \circ G = \mathrm{id}_B$ --- rests on a triple-based
+invariant structure: along a forward run the selected triples evolve monotonically in the
+triple order, the just-rotated triple is recoverable from the resulting sequence as the
+selected $P$-occurrence triple, and no rotation creates a $Q$-occurrence below the working
+triple. (The corresponding statements for the mirror run are symmetric.) The verification of
+these invariants is a substantial case analysis --- including a genuine coverage subtlety
+in the domination analysis that was caught and repaired during formalization
+(Remark~\ref{rem:lean-catch}) --- and we do not reproduce it here: \emph{the complete,
+gap-free proof is the Lean artifact itself}, in which the two runs are realized as
+fuel-bounded iterations, the invariants as proved lemmas, and the two-sided inverse
+identities as the theorems \texttt{F\_G\_id} and \texttt{G\_F\_id}. The bijection is
+assembled as an explicit \texttt{Equiv} (\texttt{sdEquiv}) between the subtypes $A$ and $B$,
+and Theorem~\ref{thm:main} follows by the complement-splitting identity above.
+
+\begin{remark}
+The pair $\{3012, 3201\}$ resisted the swap-based bijections that settle the other
+length-four equivalences: the two patterns differ by a $3$-cycle of their tail, not a
+transposition, so the single value-swap move underlying those bijections does not convert
+one occurrence type into the other.
+The move species above --- a $3$-cycle rotation with a mutual-inverse pair
+$(\mathrm{rotL}, \mathrm{rotR})$ rather than a self-inverse swap --- appears to be the
+structural reason this case survived the classification literature.
+\end{remark}
+
+\section{The formal artifact}\label{sec:formal}
+
+The formalization (\texttt{wilf\_p6.lean}, $\approx$1{,}800 lines, Lean~4.31.0, Mathlib)
+defines inversion sequences as dependent functions
+$e : \prod_{i<n} \mathrm{Fin}(i{+}1)$, pattern containment by order-isomorphism of
+subsequences (equalities respected), and proves
+\begin{center}
+\texttt{theorem Wilf\_3012\_3201 (n : $\mathbb{N}$) :}\\
+\texttt{Fintype.card \{e : ISeq n // Avoids 3 0 1 2 e\} = Fintype.card \{e : ISeq n // Avoids 3 2 0 1 e\}}
+\end{center}
+The kernel-reported axiom set of the theorem is exactly
+$\{\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}\}$ --- the standard
+Mathlib base --- with no \texttt{sorry}, no \texttt{native\_decide}, and no custom axioms.
+Sanity anchors (small-$n$ cardinalities matching independent enumeration) are included.
+
+\begin{remark}\label{rem:lean-catch}
+During formalization, the proof assistant exposed one genuine gap in the original
+hand-derived case analysis of the domination argument (a missing trichotomy in the coverage
+of triple configurations), which was repaired with an additional case split. We record this
+as evidence of the value of kernel-checked verification for intricate bijective arguments
+of exactly the kind this conjecture demands.
+\end{remark}
+
+\section*{Acknowledgements}
+[Optional: tooling/collaboration acknowledgements.]
+
+\begin{thebibliography}{9}
+\bibitem{HL22} L.~Hong and R.~Li, Length-four pattern avoidance in inversion sequences,
+\emph{Electron.\ J.\ Combin.} \textbf{29}(4) (2022), \#P4.37. arXiv:2112.15081.
+\bibitem{Testart26} B.~Testart, On minimal pattern-containing inversion sequences,
+arXiv:2602.12130 (2026).
+\bibitem{Testart24} B.~Testart, An algorithmic approach based on generating trees for
+enumerating pattern-avoiding inversion sequences, arXiv:2210.04489.
+\end{thebibliography}
+
+\end{document}

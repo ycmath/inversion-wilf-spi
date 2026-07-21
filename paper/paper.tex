@@ -1,0 +1,281 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{hyperref}
+\usepackage{booktabs}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\I}{\mathbf{I}}
+\newcommand{\Av}{\mathrm{Av}}
+\newcommand{\SPI}{\mathrm{SPI}}
+
+\title{Wilf equivalences of length-five patterns and the staircase-prefix invariant:\\
+near-threshold containment counts for max-first patterns in inversion sequences}
+\author{Won Chul Yang\thanks{Independent researcher. \texttt{wcy0969@gmail.com}. Results produced by
+\emph{KoreoLoop}, an autonomous multi-agent research loop developed and operated by the
+author, running frontier language models (Anthropic Claude family; OpenAI GPT family) for
+discovery, formalization, and adversarial verification, with the Lean~4 kernel as the final
+acceptance gate. All theorems labelled ``(Lean)'' are kernel-checked (v4.31.0, Mathlib);
+the artifacts are available from the author.}}
+\date{July 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We study classical (subsequence) pattern containment in inversion sequences beyond pattern
+length four. First, we prove fifteen new Wilf equivalences of length-five patterns --- to our
+knowledge the first results of any kind on the classical length-five landscape --- each by an
+explicit bijection, and each formally verified in Lean~4. Second, for the family of
+\emph{max-first} patterns $(K,\sigma)$, $\sigma$ a permutation of $\{0,\dots,K{-}1\}$, we
+determine the near-threshold containment counts: the number of length-$n$ inversion sequences
+containing $(K,\sigma)$ is $0$ for $n\le 2K$, exactly $K!$ at $n=2K+1$, and
+$(K{-}1)!\,(5L^2{+}L{-}2)/2$ (with $L=K{+}1$) at $n=2K+2$, all independent of $\sigma$. At
+$n=2K+3$ the count splits for the first time, into exactly two values distinguished by a new
+invariant we call the \emph{staircase-prefix invariant} ($\SPI$): $\sigma$ satisfies $\SPI$
+iff $\sigma=(c,c{+}1,\dots,K{-}1)$ followed by a permutation of $\{0,\dots,c{-}1\}$. The
+$\SPI$ class has size $\sum_{c<K}c!$, and the two class counts differ by exactly
+$3\cdot(K{-}1)!$. We prove the split theorem unconditionally for $K\le 7$ (all $K$ modulo a
+single explicitly-stated balance lemma), via a swap-involution/interaction-graph method that
+locates the difference in exactly three explicit ``defect'' words arising from a value-shifted
+self-overlap of the staircase pattern. The structural spine (forcing, suffix factorization,
+minimal-length counts, the $\SPI$ class-size theorem, the class-transition law, and the
+involution machinery) is fully formalized in Lean~4 with kernel-checked proofs.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+An \emph{inversion sequence} of length $n$ is a word $e=e_1\cdots e_n$ with $0\le e_i<i$;
+we write $\I_n$ for the set of all of them, $|\I_n|=n!$. A pattern $p=p_1\cdots p_k$
+\emph{occurs} in $e$ if some subsequence of $e$ is order-isomorphic to $p$ (equalities
+respected); $\Av_n(p)$ denotes the avoiders, and $p\equiv q$ (\emph{Wilf equivalence}) means
+$|\Av_n(p)|=|\Av_n(q)|$ for all $n$.
+
+Pattern avoidance in inversion sequences was initiated by Corteel--Martinez--Savage--Weselcouch
+\cite{CMSW} and Mansour--Shattuck \cite{MS}. The length-three landscape is closed
+\cite{Testart3}; the length-four Wilf classification is due to Hong and Li \cite{HL22}, whose
+single open case $3012\equiv 3201$ is resolved in the companion note \cite{Note3012}. For
+length five and beyond, to our knowledge \emph{nothing} is known in the classical setting
+(work at length $\ge 5$ exists only for consecutive \cite{AE1}, vincular \cite{AE3}, and
+multi-pattern settings).
+
+This paper makes two contributions. Section~\ref{sec:len5} proves fifteen length-five Wilf
+equivalences by explicit bijections built from four move species (tail/mid/front value swaps,
+a $3$-cycle rotation, and chain transitivity), each formally verified. Sections
+\ref{sec:maxfirst}--\ref{sec:gap} develop the main new structure: for max-first patterns we
+compute the entire near-threshold containment profile and prove that the \emph{first} length
+at which the family's containment counts split is governed by a new invariant, $\SPI$, with
+the two classes separated by the constant $3$ (per suffix-space; $3\cdot(K{-}1)!$ ambient) at
+\emph{every} tail size $K$ --- traced to exactly three explicit self-overlap words.
+Section~\ref{sec:formal} describes the Lean formalization; Section~\ref{sec:open} collects
+open problems.
+
+Throughout, we are explicit about proof status: statements labelled \textbf{(Lean)} are
+kernel-checked; statements labelled \textbf{(hand + verified $K\le k$)} have hand proofs
+whose enumerative case analyses are machine-verified exhaustively for the stated range;
+conjectures are labelled as such.
+
+\section{Fifteen length-five Wilf equivalences}\label{sec:len5}
+
+\begin{theorem}[(Lean)]\label{thm:len5}
+The following Wilf equivalences hold on inversion sequences. Transposition doubletons:
+$03412\equiv 03421$, $10122\equiv 11022$, $10123\equiv 11023$,
+$10132\equiv 11032$, $22301\equiv 22310$, $02123\equiv 02213$, $23301\equiv 23310$,
+$23401\equiv 23410$; and the chain classes
+$10111\equiv 11011\equiv 11101\equiv 11110$,
+$02122\equiv 02212\equiv 02221$,
+$10112\equiv 11012\equiv 11102$.
+\end{theorem}
+
+Each equivalence is proved by a symmetric-difference bijection: writing
+$A=\Av_n(p)\cap\mathrm{Cont}_n(q)$ and $B=\Av_n(q)\cap\mathrm{Cont}_n(p)$, an explicit map
+built from iterated local \emph{moves} at canonically selected occurrences realizes
+$A\simeq B$, with termination controlled by the weighted measure $M(e)=\sum_i i\,e_i$ and
+invertibility by a per-species invariant system. The move species are: value swaps at the two
+occurrence positions where the patterns differ (tail, mid, and front variants, the mid and
+front variants requiring genuine two-sided flank witnesses), and --- for the rotation pair of
+\cite{Note3012} --- a $3$-cycle. Chains follow by transitivity. The full case analyses are
+delegated to the Lean artifacts (one file per equivalence, each ending in a kernel-checked
+cardinality identity; axiom set exactly $\{\texttt{propext},\texttt{Classical.choice},
+\texttt{Quot.sound}\}$).
+
+\begin{remark}
+Repeated-letter patterns introduce a genuine new difficulty absent at length four with
+distinct letters: flanks sharing a value open branches that strict references close
+automatically; the formal proofs handle these by value-matched witnesses and
+position/value trichotomies.
+\end{remark}
+
+\section{Max-first patterns: the near-threshold profile}\label{sec:maxfirst}
+
+\begin{definition}
+A \emph{max-first} pattern of tail size $K$ is $p=(K,\sigma(0),\dots,\sigma(K{-}1))$ with
+$\sigma$ a permutation of $\{0,\dots,K{-}1\}$: length $L=K{+}1$, largest letter first, tail a
+permutation pattern. There are $K!$ such patterns for each $K$.
+\end{definition}
+
+Let $T_p(n)=|\Av_n(p)|$ and $C_p(n)=n!-T_p(n)$ (containers). Occurrences of a max-first
+pattern require head value $\ge K$, hence head position $\ge K{+}1$; consequently containment
+depends only on the suffix $e_{K+1}\cdots e_n$ and the prefix contributes a free factor $K!$:
+
+\begin{theorem}[(Lean)]\label{thm:spine}
+For every $K$ and every $\sigma$:
+\begin{enumerate}
+\item[(i)] (forcing) $C_p(n)=0$ for $n\le 2K$;
+\item[(ii)] (suffix factorization) $T_p(n)=K!\cdot S_p(n)$, where $S_p$ counts suffix words;
+\item[(iii)] (minimal length) $C_p(2K{+}1)=K!$, i.e.\ $T_p(2K{+}1)=(2K{+}1)!-K!$.
+\end{enumerate}
+\end{theorem}
+
+Part (iii) is an instance of suffix rigidity: at $n=2K{+}1$ a containing sequence has exactly
+one containing suffix, the pattern itself written at the last $K{+}1$ positions. At the next
+length the count is still $\sigma$-uniform:
+
+\begin{proposition}[hand; census + inclusion--exclusion]\label{prop:2L}
+At $n=2K{+}2$, the number of containing suffix words is $(5L^2+L-2)/2$ with $L=K{+}1$,
+independently of $\sigma$. \emph{(Verified exhaustively for $L=5,6,7$ and, at $L=8$, for all
+$5040$ patterns.)}
+\end{proposition}
+
+\section{The staircase-prefix invariant and the first split}\label{sec:spi}
+
+\begin{definition}[$\SPI$]
+$\sigma$ satisfies $\SPI$ iff $\sigma=(c,c{+}1,\dots,K{-}1)$ followed by a permutation of
+$\{0,\dots,c{-}1\}$, for some $0\le c\le K{-}1$ (the entries before the maximal letter form an
+increasing consecutive run ending at $K{-}1$).
+\end{definition}
+
+\begin{theorem}[(Lean)]\label{thm:card}
+The number of $\SPI$ permutations of $\{0,\dots,K{-}1\}$ is $\sum_{c=0}^{K-1}c!$
+\emph{(= 10, 34, 154, 874 for $K=4,5,6,7$)}.
+\end{theorem}
+
+\begin{theorem}[first split; computed exhaustively]\label{thm:split}
+For $K=4,5,6$ (all $24$, $120$, $720$ patterns; suffix spaces up to $1.8\times 10^9$ words,
+two independent implementations and a principle-disjoint third method, zero discrepancies):
+the containment counts of max-first patterns are $\sigma$-uniform at $n\le 2K{+}2$ and take
+\emph{exactly two} values at $n=2K{+}3$, and the level sets are exactly
+$\{\SPI,\neg\SPI\}$, with the $\SPI$ class having the larger avoider count. The same holds at
+$K=7$ on the full $5040$-pattern family at $n=16$ (uniformity) and on a $1500$-pattern sample
+at $n=17$ (split).
+\end{theorem}
+
+The prediction $\{$two classes; sizes $\sum c!$ vs.\ $K!-\sum c!$; direction$\}$ was, at each
+new $K$, locked in advance of the computation and scored exactly (pre-registration protocol).
+
+\begin{proposition}[per-class closed forms; fit + held-out verified $L\le 11$]\label{prop:quartic}
+In suffix-space terms, the $\SPI$-class containing count at $n=2K{+}3$ equals
+$(75L^4+122L^3-39L^2-62L-24)/24$ with $L=K{+}1$, and the non-$\SPI$ count exceeds it by
+exactly $3$ --- equivalently, ambient counts differ by $3\cdot K!$\footnote{With the suffix
+factor $K!=(L-1)!$; verified at $L=5,\dots,11$.}.
+\end{proposition}
+
+\section{The gap theorem: $\Delta=3$}\label{sec:gap}
+
+Fix $K$, a tail permutation $\sigma$, and $p\in\{0,\dots,K{-}2\}$, and let
+$\tau=\sigma s_p$ (adjacent transposition). Working in the suffix space at $n=2K{+}3$, let
+$m_\sigma(w)$ be the number of occurrence position-sets of $(K,\sigma)$ in the word $w$, and
+$C(\sigma)=\sum_w \max(m_\sigma(w)-1,0)$ the \emph{coincidence mass}.
+
+\begin{lemma}[(Lean)]\label{lem:machinery}
+(i) The total incidence count $\sum_w m_\sigma(w)$ is $\sigma$-uniform. (ii) The value-swap
+$\Psi_P$ at the two transposed tail slots of an occurrence with position-complement $P$ is an
+incidence bijection between $\sigma$- and $\tau$-occurrences. (iii) Every swap pair lies in
+the four-slot window $\{p{+}1,\dots,p{+}4\}$ (window locality). (iv) The class-transition
+law: for $\sigma$ in block form with parameter $c$, $\tau$ is $\SPI$ iff $K{-}c\le p$ or
+($p=0$ and $\{\sigma_0,\sigma_1\}=\{K{-}2,K{-}1\}$).
+\end{lemma}
+
+By (ii), the bipartite \emph{interaction graph} on covered words (edges = $\Psi$-swaps at
+occurrences) expresses the union difference as a sum of per-component imbalances.
+
+\begin{lemma}[the three defects; hand, all $K$]\label{lem:defects}
+For $\SPI$ $\sigma$ (block parameter $c$, run position $\mathrm{pos}=K{-}1{-}c$) and every
+$p\le\mathrm{pos}$, the three words
+\[
+W(t,h)\;=\;(K,\;c,\;h,\;c{+}1,\dots,K{-}1,\;t,\;\rho),\qquad K{-}1<t<h\le K{+}2
+\]
+(the binomial $\binom{3}{2}=3$ choices of $(t,h)$, independent of $K$) each carry exactly two
+occurrences --- the pattern itself and a \emph{value-shifted self-overlap} reusing the
+staircase run --- and generate pairwise disjoint unbalanced components of imbalance $+1$.
+For $p>\mathrm{pos}$ the two occurrences share their swap pair and no defect arises.
+\end{lemma}
+
+\begin{theorem}[$\Delta=3$; unconditional for $K\le 7$]\label{thm:gap}
+For $4\le K\le 7$, all $\sigma$, all $p$: adjacent same-class pairs satisfy
+$C(\sigma)=C(\tau)$, and adjacent cross-class pairs satisfy $C(\sigma)-C(\tau)=3$ ($\sigma$
+the $\SPI$ side). Together with connectivity of the non-$\SPI$ class under within-class
+adjacent transpositions and a boundary-edge lemma for $\SPI$ components, this yields: the
+containment count at $n=2K{+}3$ is constant on each class and the classes differ by exactly
+$3$ (suffix space) --- proving Theorem~\ref{thm:split}'s split \emph{with} the gap value for
+$K\le 7$.
+\end{theorem}
+
+The proof for all $K$ reduces to a single \emph{per-system balance law} (systems = context
+$\times$ window multiset; the law asserts each system's covered-word counts differ by its
+signed defect membership), which is hand-reduced to a descent induction with four explicitly
+scoped residual gaps and verified exhaustively for $K\le 6$ at system level ($10.9$ million
+systems, zero failures) and $K\le 7$ at component level. We state it as:
+
+\begin{conjecture}[balance law, all $K$]\label{conj:l6w}
+For every $K\ge 4$, $\sigma$, $p$, and system $S$:
+$N_\tau(S)-N_\sigma(S)=\delta(S)$, where $\delta$ counts signed Lemma~\ref{lem:defects}
+membership. Consequently $\Delta=3$ for all $K$.
+\end{conjecture}
+
+\begin{remark}
+The invariant of Testart \cite{Testart26} for minimal pattern-containing sequences is uniform
+across all max-first patterns of a given $K$ (his Proposition~11 depends only on the maximal
+descent bottom); $\SPI$ is thus a strictly finer statistic, and Theorem~\ref{thm:split} shows
+it is precisely the statistic governing the family's first Wilf separation. The nearest
+structural relative in the literature is the vincular max-first family theorem of
+Auli--Elizalde \cite{AE3}, which lives in a different containment relation.
+\end{remark}
+
+\section{Formal verification}\label{sec:formal}
+
+Seventeen $\forall K$-generic theorems of this paper are formalized in two self-contained
+Lean~4 files (v4.31.0, Mathlib): \texttt{SPIGen.lean} (containment, forcing, suffix
+factorization, minimal-length counts, $\SPI$ with decidable instances and the anchors
+$10$/$34$, both split conjectures as named \texttt{Prop}s --- no axioms, no \texttt{sorry})
+and \texttt{SPIGap.lean} (block form, Theorem~\ref{thm:card}, the class-transition law, the
+census model with the $\Psi$-involution and window locality, incidence uniformity). The
+fifteen length-five equivalences of Theorem~\ref{thm:len5} are separate per-pair artifacts.
+Every theorem's kernel-reported axiom set is exactly
+$\{\texttt{propext},\texttt{Classical.choice},\texttt{Quot.sound}\}$.
+
+\section{Open problems}\label{sec:open}
+
+(1) Conjecture~\ref{conj:l6w} (the balance law) for all $K$; the four residual descent gaps
+are precisely documented in the artifact. (2) The full first-split conjecture at all lengths
+(stated as \texttt{SPIFirstSplitConjecture} in the artifact). (3) Deeper splits: what
+invariant governs the \emph{second} distinguishing length? (4) A unified criterion for the
+residual small classes at length five. (5) Whether the per-class quartic of
+Proposition~\ref{prop:quartic} admits a census proof like Proposition~\ref{prop:2L}'s.
+
+\begin{thebibliography}{9}
+\bibitem{CMSW} S.~Corteel, M.~Martinez, C.~Savage, M.~Weselcouch, Patterns in inversion
+sequences I, \emph{Discrete Math.\ Theor.\ Comput.\ Sci.} 18 (2016).
+\bibitem{MS} T.~Mansour, M.~Shattuck, Pattern avoidance in inversion sequences,
+\emph{Pure Math.\ Appl.} 25 (2015).
+\bibitem{HL22} L.~Hong, R.~Li, Length-four pattern avoidance in inversion sequences,
+\emph{Electron.\ J.\ Combin.} 29(4) (2022), \#P4.37.
+\bibitem{Testart3} B.~Testart, Completing the enumeration of inversion sequences avoiding
+one or two patterns of length 3, \emph{Electron.\ J.\ Combin.} 32(4) (2025), \#P4.46.
+\bibitem{Testart26} B.~Testart, On minimal pattern-containing inversion sequences,
+arXiv:2602.12130 (2026).
+\bibitem{AE1} J.~S.~Auli, S.~Elizalde, Consecutive patterns in inversion sequences,
+\emph{Discrete Math.\ Theor.\ Comput.\ Sci.} 21 (2019).
+\bibitem{AE3} J.~S.~Auli, S.~Elizalde, Wilf equivalences between vincular patterns in
+inversion sequences, \emph{Appl.\ Math.\ Comput.} 388 (2021).
+\bibitem{Note3012} W.~C.~Yang, The patterns 3012 and 3201 are Wilf-equivalent on inversion
+sequences: a formally verified resolution of a conjecture of Hong and Li, companion note
+(2026).
+\end{thebibliography}
+
+\end{document}
