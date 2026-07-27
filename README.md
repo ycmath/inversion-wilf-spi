@@ -29,7 +29,15 @@ and with it the length-4 classification.
 Fifteen length-5 Wilf equivalences (nothing was previously known at length ≥ 5 in the
 classical setting), and the SPI programme: for max-first patterns, the first
 distinguishing length, the class sizes (Σ c!), and the constant gap Δ = 3.
+
+**New in v1.1.0:** the gap theorem Δ = 3 is now proven **unconditionally for all
+K ≥ 4** via a global counting identity (the *certificate identity*
+C(σ) = C₀(K) + 3·[σ ∈ SPI]) — no descent, no induction, no connectivity argument.
+The complete proof documents, an independent adversarial audit, and zero-violation
+machine checks live in `paper/certificate/` (its README has one-command
+verification instructions).
 - `paper/paper.pdf`, `paper/paper.tex`
+- `paper/certificate/` — the certificate-identity proof chain + Python probes.
 - `paper/artifact/` — 17 self-contained Lean files: `SPIGen.lean`, `SPIGap.lean`
   (∀K-generic theorems) + 15 per-pair length-5 proofs `Wilf5_<P>_<Q>.lean`,
   with its own README and verification instructions.

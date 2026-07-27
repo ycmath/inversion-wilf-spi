@@ -40,10 +40,12 @@ $n=2K+3$ the count splits for the first time, into exactly two values distinguis
 invariant we call the \emph{staircase-prefix invariant} ($\SPI$): $\sigma$ satisfies $\SPI$
 iff $\sigma=(c,c{+}1,\dots,K{-}1)$ followed by a permutation of $\{0,\dots,c{-}1\}$. The
 $\SPI$ class has size $\sum_{c<K}c!$, and the two class counts differ by exactly
-$3\cdot(K{-}1)!$. We prove the split theorem unconditionally for $K\le 7$ (all $K$ modulo a
-single explicitly-stated balance lemma), via a swap-involution/interaction-graph method that
-locates the difference in exactly three explicit ``defect'' words arising from a value-shifted
-self-overlap of the staircase pattern. The structural spine (forcing, suffix factorization,
+$3\cdot(K{-}1)!$. We prove the split theorem unconditionally for \emph{all} $K\ge 4$, via a
+global counting identity (the \emph{certificate identity}): the coincidence mass satisfies
+$C(\sigma)=C_0(K)+3\,[\sigma\in\SPI]$ over the whole of $S_K$ --- established by a
+$\sigma$-free census of covered words that needs no descent, no induction, and no
+connectivity argument, and that locates the difference in exactly three explicit ``defect''
+words arising from a value-shifted self-overlap of the staircase pattern. The structural spine (forcing, suffix factorization,
 minimal-length counts, the $\SPI$ class-size theorem, the class-transition law, and the
 involution machinery) is fully formalized in Lean~4 with kernel-checked proofs.
 \end{abstract}
@@ -167,6 +169,8 @@ at $n=17$ (split).
 
 The prediction $\{$two classes; sizes $\sum c!$ vs.\ $K!-\sum c!$; direction$\}$ was, at each
 new $K$, locked in advance of the computation and scored exactly (pre-registration protocol).
+Theorem~\ref{thm:gap} below now \emph{proves} the split, with gap value $3$, for every
+$K\ge 4$.
 
 \begin{proposition}[per-class closed forms; fit + held-out verified $L\le 11$]\label{prop:quartic}
 In suffix-space terms, the $\SPI$-class containing count at $n=2K{+}3$ equals
@@ -206,27 +210,55 @@ staircase run --- and generate pairwise disjoint unbalanced components of imbala
 For $p>\mathrm{pos}$ the two occurrences share their swap pair and no defect arises.
 \end{lemma}
 
-\begin{theorem}[$\Delta=3$; unconditional for $K\le 7$]\label{thm:gap}
-For $4\le K\le 7$, all $\sigma$, all $p$: adjacent same-class pairs satisfy
-$C(\sigma)=C(\tau)$, and adjacent cross-class pairs satisfy $C(\sigma)-C(\tau)=3$ ($\sigma$
-the $\SPI$ side). Together with connectivity of the non-$\SPI$ class under within-class
-adjacent transpositions and a boundary-edge lemma for $\SPI$ components, this yields: the
-containment count at $n=2K{+}3$ is constant on each class and the classes differ by exactly
-$3$ (suffix space) --- proving Theorem~\ref{thm:split}'s split \emph{with} the gap value for
-$K\le 7$.
+\begin{theorem}[certificate identity; $\Delta=3$ for all $K$]\label{thm:gap}
+For every $K\ge 4$ there is a constant $C_0(K)$ with
+\[
+C(\sigma)\;=\;C_0(K)\;+\;3\,[\sigma\in\SPI]\qquad\text{for \emph{every} }\sigma\in S_K.
+\]
+Equivalently (by $\sigma$-uniformity of the incidence count,
+Lemma~\ref{lem:machinery}(i)), the number of covered words satisfies
+$U(\sigma)=U_0(K)-3\,[\sigma\in\SPI]$: the containment count at $n=2K{+}3$ is constant on
+each class and the classes differ by exactly $3$ (suffix space) --- proving
+Theorem~\ref{thm:split}'s split \emph{with} the gap value for all $K$. No adjacency,
+connectivity, or boundary-edge argument is needed.
 \end{theorem}
 
-The proof for all $K$ reduces to a single \emph{per-system balance law} (systems = context
-$\times$ window multiset; the law asserts each system's covered-word counts differ by its
-signed defect membership), which is hand-reduced to a descent induction with four explicitly
-scoped residual gaps and verified exhaustively for $K\le 6$ at system level ($10.9$ million
-systems, zero failures) and $K\le 7$ at component level. We state it as:
+\begin{proof}[Proof architecture]
+Write $U(\sigma)=\sum_c U_c(\sigma)$, grouping covered words $w$ by their value multiset
+$c$. The proof is a $\sigma$-free census of each $U_c$ in four steps; complete proofs, the
+adversarial audit, and zero-violation machine checks of every lemma are shipped in the
+artifact (\texttt{RUNGK\_crux.md}, \texttt{RUNGK2\_crux.md} and companion audits).
+(1)~\emph{Occurrence anatomy.} Every occurrence of $(K,\sigma)$ in a covered word has its
+peak in slot $0$, $1$, or $2$; occurrences fall into four frame types ($O_2$, $O_1(d)$,
+$O_{0a}(d)$, $O_{0b}(d,e)$) governed by the deletion sets of the upper tuple, which are
+contiguous value-adjacent intervals.
+(2)~\emph{Per-class incidence.} The class incidence count $I_c$ equals a manifestly
+$\sigma$-free frame count $J_c$: the forced tail arrangements never violate the slot
+capacities (\emph{caps lemma}), strengthening Lemma~\ref{lem:machinery}(i) to every class
+by a direct count, with no involution.
+(3)~\emph{Coverage census.} Partitioning covered words by their strongest frame type, each
+block count is given by a $\sigma$-free closed formula; the only $\sigma$-dependence
+arises from case boundaries that cancel exactly (a rank-sum identity integrates out the
+$\pi$-dependence of the $O_1$-chain), \emph{except} that the $O_2$- and $O_{0b}$-frames
+collide into a single word precisely when $\sigma\in\SPI$ --- and the collision words are
+exactly the three defect words $W(t,h)$ of Lemma~\ref{lem:defects}, one per defect class.
+Hence $U_c(\sigma)=U_c^0-[\sigma\in\SPI]$ on the three defect classes and
+$U_c(\sigma)=U_c^0$ otherwise.
+(4)~\emph{Assembly.} Summing over classes gives the identity; each defect word carries
+exactly two occurrences (excess $+1$ each), re-deriving Lemma~\ref{lem:defects} from the
+census side. The assembled closed forms reproduce the measured counts for every class and
+every $\sigma$ at $K=4,5,6$ exhaustively, out of sample at $K=7,8$, with no ghost classes.
+\end{proof}
 
-\begin{conjecture}[balance law, all $K$]\label{conj:l6w}
-For every $K\ge 4$, $\sigma$, $p$, and system $S$:
-$N_\tau(S)-N_\sigma(S)=\delta(S)$, where $\delta$ counts signed Lemma~\ref{lem:defects}
-membership. Consequently $\Delta=3$ for all $K$.
-\end{conjecture}
+\begin{remark}[finer refinements that remain open]\label{conj:l6w}
+The earlier route to Theorem~\ref{thm:gap} reduced it to a \emph{per-system balance law}
+(systems = context $\times$ window multiset; each system's covered-word counts differ by
+its signed defect membership), verified exhaustively for $K\le 6$ at system level ($10.9$
+million systems, zero failures) and $K\le 7$ at component level, and hand-proved for large
+structured families of systems. That finer, system-local statement is strictly stronger
+than the (now proven) global identity and remains an open refinement; the residual cases
+are precisely documented in the artifact.
+\end{remark}
 
 \begin{remark}
 The invariant of Testart \cite{Testart26} for minimal pattern-containing sequences is uniform
@@ -242,7 +274,9 @@ Auli--Elizalde \cite{AE3}, which lives in a different containment relation.
 Seventeen $\forall K$-generic theorems of this paper are formalized in two self-contained
 Lean~4 files (v4.31.0, Mathlib): \texttt{SPIGen.lean} (containment, forcing, suffix
 factorization, minimal-length counts, $\SPI$ with decidable instances and the anchors
-$10$/$34$, both split conjectures as named \texttt{Prop}s --- no axioms, no \texttt{sorry})
+$10$/$34$, both split statements as named \texttt{Prop}s; the suffix-space split is now
+proven on paper by Theorem~\ref{thm:gap}, whose Lean formalization is listed as open
+problem (1$'$) --- no axioms, no \texttt{sorry})
 and \texttt{SPIGap.lean} (block form, Theorem~\ref{thm:card}, the class-transition law, the
 census model with the $\Psi$-involution and window locality, incidence uniformity). The
 fifteen length-five equivalences of Theorem~\ref{thm:len5} are separate per-pair artifacts.
@@ -251,8 +285,11 @@ $\{\texttt{propext},\texttt{Classical.choice},\texttt{Quot.sound}\}$.
 
 \section{Open problems}\label{sec:open}
 
-(1) Conjecture~\ref{conj:l6w} (the balance law) for all $K$; the four residual descent gaps
-are precisely documented in the artifact. (2) The full first-split conjecture at all lengths
+(1) The per-system balance law (Remark~\ref{conj:l6w}): a system-local refinement of the
+now-proven certificate identity; the residual cases are precisely documented in the
+artifact. (1$'$) A Lean~4 formalization of the certificate chain of
+Theorem~\ref{thm:gap} (a finite-combinatorial census argument, plausibly
+formalization-friendly). (2) The full first-split conjecture at all lengths
 (stated as \texttt{SPIFirstSplitConjecture} in the artifact). (3) Deeper splits: what
 invariant governs the \emph{second} distinguishing length? (4) A unified criterion for the
 residual small classes at length five. (5) Whether the per-class quartic of
