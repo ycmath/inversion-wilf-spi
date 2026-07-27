@@ -73,4 +73,4 @@ No `sorry`, no `native_decide`, no custom axioms, in any file.
 
 ## Citing
 
-See `CITATION.cff`. Concept DOI (all versions): [10.5281/zenodo.21474657](https://doi.org/10.5281/zenodo.21474657); v1.0.0 DOI: [10.5281/zenodo.21474658](https://doi.org/10.5281/zenodo.21474658).
+See `CITATION.cff`. Concept DOI (all versions): [10.5281/zenodo.21474657](https://doi.org/10.5281/zenodo.21474657); v1.0.0 DOI: [10.5281/zenodo.21474658](https://doi.org/10.5281/zenodo.21474658); v1.1.0 DOI: [10.5281/zenodo.21623328](https://doi.org/10.5281/zenodo.21623328).
