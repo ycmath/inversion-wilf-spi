@@ -1,5 +1,7 @@
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21474657.svg)](https://doi.org/10.5281/zenodo.21474657)
 
+Part of the [Dual-Rail Carrier Program](https://github.com/ycmath/dual-rail-carrier-program) &mdash; the series hub (map, citation DAG, DOIs, release standards).
+
 # Wilf equivalences of inversion-sequence patterns: length-4 classification completed, length-5 openings, and the staircase-prefix invariant
 
 Machine-discovered, machine-proved, kernel-checked combinatorics — with full disclosure
