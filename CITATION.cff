@@ -1,30 +1,11 @@
-cff-version: 1.2.0
+cff-version: 1.1.0
 message: "If you use these results or artifacts, please cite via the Zenodo DOI."
-title: "Wilf equivalences of inversion-sequence patterns: length-4 classification completed, length-5 openings, and the staircase-prefix invariant"
 authors:
-  - family-names: "Yang"
-    given-names: "Won Chul"
-    email: "wcy0969@gmail.com"
-type: software
-identifiers:
-  - type: doi
-    value: "10.5281/zenodo.21474657"
-license: "Apache-2.0"
-version: "1.1.0"
-date-released: "2026-07-27"
-abstract: >-
-  Kernel-checked resolution of the last open case (3012 == 3201) of the Hong-Li
-  length-4 Wilf classification on inversion sequences; fifteen length-5 Wilf
-  equivalences; and the staircase-prefix invariant (SPI) programme with the
-  class-size theorem and the Delta = 3 gap theorem, proven for all K >= 4
-  via the certificate identity (v1.1.0). Produced by KoreoLoop, an autonomous
-  multi-agent research loop (Anthropic Claude family; OpenAI GPT family) operated
-  by the author, with the Lean 4 kernel (v4.31.0, Mathlib) as the final
-  acceptance gate.
-keywords:
-  - inversion sequences
-  - pattern avoidance
-  - Wilf equivalence
-  - Lean 4
-  - formal verification
-  - AI-assisted mathematics
+  - family-names: Yang
+    given-names: Won Chul
+title: "Wilf equivalences of inversion-sequence patterns: length-4 classification completed, length-5 openings, and the staircase-prefix invariant"
+version: v1.1.0
+date-released: 2026-07-27
+doi: 10.5281/zenodo.21474657
+license: Apache-2.0
+repository-code: "https://github.com/ycmath/inversion-wilf-spi"
